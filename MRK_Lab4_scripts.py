@@ -1,7 +1,7 @@
 import arcpy
 import pandas as pd
 import matplotlib.pyplot as plt
-import Lab4_functions as l4
+import MRK_Lab4_functions as l4
 import importlib
 
 
@@ -24,7 +24,9 @@ import importlib
 #   
 # Set the workspace to point to the geodatabase you are using for this lab
 
-arcpy.env.workspace = r"R:\2025\Spring\GEOG562\Instructors\kennedy_2025\Lab4\Lab4_arcproject_REK\Lab4_arcproject_REK.gdb" 
+arcpy.env.workspace = r"R:\2026\Spring\GEOG562\Students\karnstem\Lab4\lab4_arcproject_MRK\lab4_arcproject_MRK.gdb" 
+
+#MACK: I changed this to my own directory location
 
 ############################################################################
 # Block 3:  We are going to work with the notion of extending raster objects
@@ -48,7 +50,9 @@ print(r.metadata["bounds"])
 
 # Your answer:
 
-
+#super() is needed in the definition of SmartRaster so that the function can use methods of the raster parent class
+#in addition to the new methods that we create that are specific to the SmartRaster class. This is important because
+#it will help build on existing capacities.
 
 
 
@@ -69,6 +73,11 @@ print(r.metadata["bounds"])
 #  Again, you'll need to add code to the calculate_ndvi function
 
 okay, ndvi = r.calculate_ndvi()
+
+
+print("OKAY:", okay) #Mackenzie added to make sure the above portion of the code worked
+print("RESULT:", ndvi) #Mackenzie added to make sure the result was produced
+
 
 # Assuming this is okay, write it to a new raster that we can use later
 out_ndvi_file = "NDVI_corv"
@@ -94,7 +103,8 @@ else:
 
 #  Your answer:
 
-
+#calculate_ndvi() still works even though band4_index and band3_index are not defined, because
+#they are assigned default values in the function, so if none are given, the function assumes the defaults.
 
 
 ##########################################################
@@ -119,7 +129,7 @@ else:
 #     the NDVI image we just created into a new
 #     field called mean_ndvi
 
-
+print("check")
 importlib.reload(l4)
 fc = "Corvallis_parcels" # remember you should have copied this into your workspace in Block 2.
 
@@ -130,7 +140,7 @@ smart_vector = l4.SmartVectorLayer(fc)
 smart_vector.zonal_stats_to_field(out_ndvi_file, output_field = "NDVI_mean")
 
 # then save it as a new feature class!
-smart_vector.save_as("Corvallis_parcels_plusNDVI")
+#smart_vector.save_as("Corvallis_parcels_plusNDVI")
 
 
 # Question 5.1
@@ -143,7 +153,11 @@ smart_vector.save_as("Corvallis_parcels_plusNDVI")
 
 #Your answer
 
-
+#Comparing the Corvallis_parcels_plusNDVI to the NDVI_corv layer, the zonal statistics
+#of the former seemed to be representative of the later. The side difference in the vector
+#features makes some NDVI_means mask the diversity of values that is better represented in the
+#raster class. However, I believe the vector layer achieves the overall purpose of calculating
+#the zonal statistics.
 
 
 
@@ -170,7 +184,9 @@ okay, df = smart_vector.extract_to_pandas_df()
 
 # Your answer
 
-
+#In the call to the method, by defining "fields=none", we are creating a default value for if no fields are input.
+#Then, later in the code, there is a process for pulling a list of fields from the feature class in the case that
+# they have not been defined, so the rest of the function can proceed without immediately producing an error.
 
 
 
@@ -203,9 +219,9 @@ sp.scatterplot(x_field, y_field, x_min=1901, x_max = 2030)
 #    and what does this line achieve? 
 #  
 
-
 # Your answer:
-
+#It is filtering value using boolean indexing. 
+#It is pulling out only the values in the ranges that we want to use.
 
 
 
@@ -239,16 +255,18 @@ sp.scatterplot(x_field, y_field, x_min=1901, x_max = 2030)
 #  Below, simply call the "plot_from_file" method to run the .csv fil
 
 param_file = 'params_1.csv'  #  this assumes you've placed in the 
-                            # python code directory you're working in here. 
-# Your code:
+#                             # python code directory you're working in here. 
+# # Your code:
 
-
-
-#  My code
-
-ok = sp.plot_from_file(param_file)
+ok = sp.plot_from_file(param_file) # Run the plot_from_file function on sp
 if ok:
-    print("Done plotting")
+    print("Done plotting") # Notify user operation has been completed, if successful
+
+# #  My code
+
+# ok = sp.plot_from_file(param_file)
+# if ok:
+#     print("Done plotting")
 
 
 # Now check the output graphic and make sure it worked. 
@@ -268,6 +286,8 @@ if ok:
 
 # Your answer
 
+# If the field is non-numeric, there will probably be an error, because the function only accepts numeric inputs.
+# To make a non-numeric field work, it would most likely need to be assigned numeric values via a conversion process.
 
 
 
@@ -275,6 +295,7 @@ if ok:
 #  In your lab document, paste in a couple of the
 #    examples of the output .png files. 
 
+# See lab document.
 
 
 # Question 8.3
@@ -286,5 +307,7 @@ if ok:
 
 # Your answer:
 
-
+# You could have the naming convention tied to the input parameters, to distinguish the different versions.
+# Alternatively, you could numeric values attached to the file name that is attached to a counter that raises values
+# each time that it has been run.
 
